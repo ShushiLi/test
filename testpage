@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="zh-TW">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>音訊播放測試</title>
+    <!-- 引入 Tailwind CSS 以提供響應式且美觀的樣式 -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 
+        將 Tone.js 函式庫移到 <head> 中載入。
+        這樣可以確保在 body 裡的腳本開始執行前，
+        Tone 變數已經被正確定義，從而解決 'Tone is not defined' 錯誤。
+    -->
+    <script src="https://cdn.jsdelivr.net/npm/tone@14.7.58/build/Tone.js"></script>
+    <style>
+        /* 使用 Inter 字體以獲得更好的閱讀體驗 */
+        body {
+            font-family: 'Inter', sans-serif;
+            @apply bg-gray-900 text-white min-h-screen flex items-center justify-center p-4;
+        }
+    </style>
+</head>
+<body>
+
+    <!-- 主容器，居中顯示內容 -->
+    <div class="flex flex-col items-center justify-center text-center p-8 rounded-2xl bg-gray-800 shadow-2xl max-w-sm w-full">
+        <h1 id="main-title" class="text-3xl sm:text-4xl font-bold mb-4">微信音訊播放測試</h1>
+        <p id="instruction" class="text-lg sm:text-xl text-gray-400 mb-6">請點擊螢幕任意處以開始播放音訊。</p>
+
+        <!-- 播放按鈕，在用戶點擊後會隱藏 -->
+        <button id="play-button" class="w-24 h-24 sm:w-28 sm:h-28 flex items-center justify-center bg-green-500 rounded-full text-white shadow-lg transition-transform transform hover:scale-105 active:scale-95 focus:outline-none">
+            <svg xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24" stroke-width="2" stroke="currentColor" class="w-10 h-10">
+                <path stroke-linecap="round" stroke-linejoin="round" d="M5.25 5.653c0-.856.917-1.398 1.667-.986l11.54 6.348a1.125 1.125 0 010 1.972l-11.54 6.348a1.125 1.125 0 01-1.667-.986V5.653z" />
+            </svg>
+        </button>
+
+        <!-- 播放中訊息 -->
+        <p id="playing-message" class="text-green-400 text-sm mt-4 hidden">音訊正在播放...</p>
+    </div>
+
+    <script>
+        // 頁面載入後，等待 DOMContentLoaded 事件
+        document.addEventListener('DOMContentLoaded', () => {
+            const playButton = document.getElementById('play-button');
+            const instruction = document.getElementById('instruction');
+            const playingMessage = document.getElementById('playing-message');
+
+            // 建立一個簡單的合成器，用於產生聲音
+            const synth = new Tone.Synth().toDestination();
+
+            // 監聽按鈕點擊事件，當用戶點擊時觸發播放
+            playButton.addEventListener('click', async () => {
+                // 必須在用戶互動後調用 Tone.start() 來啟用音訊上下文
+                await Tone.start();
+                console.log("Audio Context is now active.");
+
+                // 播放一個 C4 音符，持續 1/8 音符的時長
+                synth.triggerAttackRelease('C4', '8n');
+
+                // 更新頁面文字，隱藏按鈕並顯示播放中訊息
+                instruction.textContent = '音訊已播放！請嘗試調整手機音量。';
+                playButton.classList.add('hidden');
+                playingMessage.classList.remove('hidden');
+
+                // 2 秒後停止播放訊息並恢復初始狀態，以便再次測試
+                setTimeout(() => {
+                    instruction.textContent = '請點擊螢幕任意處以再次播放音訊。';
+                    playingMessage.classList.add('hidden');
+                    playButton.classList.remove('hidden');
+                }, 2000);
+            }, { once: true }); // 使用 { once: true } 確保事件只會觸發一次，避免重複播放
+        });
+    </script>
+
+</body>
+</html>
